@@ -32,7 +32,7 @@ kbd{font-family:"Saira Condensed";font-weight:800;background:rgba(255,255,255,.2
 label{display:block;font-weight:600;margin:10px 0 4px}
 input[type=text],input[type=number],textarea{width:100%;background:#071660;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:10px 12px;min-height:44px}
 textarea{min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:14px;resize:vertical}
-.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:12px}.chk input{width:20px;height:20px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:12px}.chk input{width:20px;height:20px;flex:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .msg{margin-top:10px;font-weight:600;min-height:1.5em}.msg.ok{color:var(--ok)}.msg.err{color:#ffb3ba}
@@ -44,7 +44,7 @@ pre{background:#071660;padding:10px;border-radius:8px;font-size:13px;overflow-x:
 .small{font-size:14px;opacity:.85}
 
 /* Big screen */
-#game{min-height:100vh;display:flex;flex-direction:column}
+#game{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .top .disp{font-size:24px;color:var(--yel);font-weight:900}
 .screen{flex:1;margin-top:14px;background:linear-gradient(180deg,#0b2694,#061458);border:6px solid #2a4bd8;border-radius:22px;
@@ -98,6 +98,28 @@ background:linear-gradient(180deg,#2a55ff,#0f2fb0);border:3px solid rgba(255,255
 .conf{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;z-index:5;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media(max-width:720px){.hud{grid-template-columns:1fr 1fr}.blocks{grid-column:1/-1;order:-1}.answers{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .wrap{padding:10px 12px}
+ .top .disp{font-size:20px}.top button{min-height:40px;padding:0 12px;font-size:15px}
+ .screen{margin-top:10px;padding:14px 12px;gap:12px;border-width:4px;border-radius:16px}
+ .hud{gap:8px 12px}.stat .v{font-size:40px}.stat .k,.stat .u{font-size:13px}
+ .blk{aspect-ratio:1.25;border-radius:8px;font-size:20px}
+ .tbar{height:14px}
+ .banner{padding:24px 14px 16px;min-height:96px}.banner .theme,.banner .pts{font-size:15px;top:-14px;padding:1px 10px}.banner .theme{left:12px}.banner .pts{right:12px}
+ #qtext{font-size:clamp(18px,5.2vw,24px)}
+ .answers{gap:8px}.ans{min-height:52px;padding:6px 28px 6px 26px;font-size:17px;gap:10px}.ans .l{width:32px;height:32px;font-size:19px}
+ .reveal{font-size:22px}.reveal.long{font-size:15px;padding:12px 14px}
+ .host{gap:8px}.host button{flex:1 1 130px;min-width:0;font-size:16px;padding:0 10px}
+ .tform input{flex-basis:100%;min-height:50px;font-size:18px}
+ #setup header{padding:14px 0 10px}.card{padding:16px}.go{padding:18px 0 28px}.go button{font-size:24px;padding:0 32px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .wrap{padding:6px 12px}.top .disp{font-size:18px}.top button{min-height:36px;font-size:14px;padding:0 10px}.screen{margin-top:6px}
+ .hud{grid-template-columns:auto minmax(0,1fr) auto}.blocks{grid-column:auto;order:0}.stat .v{font-size:32px}.blk{aspect-ratio:2}
+ .screen{gap:10px;padding:10px 14px}.banner{min-height:0;padding:20px 14px 12px}#qtext{font-size:20px}
+ .answers{grid-template-columns:repeat(2,minmax(0,1fr))}.ans{min-height:44px}
+}
+@media(hover:none) and (pointer:coarse){kbd{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
