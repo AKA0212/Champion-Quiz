@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Grand Plateau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800;900&family=Saira:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--blue:#1236c8;--deep:#0a1f7a;--ink:#fff;--yel:#ffd60a;--cyan:#5fe0ff;--ok:#1fd17a;--bad:#ff3b4e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(ellipse 90% 60% at 50% 0%,#2f5bff 0%,var(--blue) 35%,var(--deep) 100%) fixed;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% -10%,rgba(255,255,255,.07) 0 4deg,transparent 4deg 12deg)}
+h1,h2,.disp{font-family:"Saira Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:700;color:var(--deep);background:var(--yel)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.wrap{max-width:1240px;margin:0 auto;padding:16px clamp(16px,3vw,32px);position:relative}
+.hidden{display:none!important}
+kbd{font-family:"Saira Condensed";font-weight:800;background:rgba(255,255,255,.2);border-radius:5px;padding:0 6px;margin-left:6px;font-size:15px}
+
+/* Setup */
+#setup header{text-align:center;padding:28px 0 18px}
+#setup h1{font-size:clamp(40px,7vw,72px);font-weight:900;color:var(--yel);text-shadow:0 4px 0 var(--deep),0 0 40px rgba(255,214,10,.4)}
+#setup header p{margin:6px auto 0;font-size:17px;opacity:.92;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.card{background:rgba(6,20,90,.72);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:20px}
+.card h2{font-size:28px;color:var(--yel);margin-bottom:12px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=number],textarea{width:100%;background:#071660;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:14px;resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:12px}.chk input{width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{margin-top:10px;font-weight:600;min-height:1.5em}.msg.ok{color:var(--ok)}.msg.err{color:#ffb3ba}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--cyan)}
+pre{background:#071660;padding:10px;border-radius:8px;font-size:13px;overflow-x:auto;white-space:pre}
+.rules{margin:0;padding-left:20px}.rules li{margin:4px 0}
+.go{display:flex;justify-content:center;padding:24px 0 40px}
+.go button{font-family:"Saira Condensed";font-size:30px;font-weight:900;min-height:64px;padding:0 48px;border-radius:40px;box-shadow:0 6px 0 #b39200,0 0 40px rgba(255,214,10,.45)}
+.small{font-size:14px;opacity:.85}
+
+/* Big screen */
+#game{min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top .disp{font-size:24px;color:var(--yel);font-weight:900}
+.screen{flex:1;margin-top:14px;background:linear-gradient(180deg,#0b2694,#061458);border:6px solid #2a4bd8;border-radius:22px;
+box-shadow:0 0 0 3px var(--deep),inset 0 0 80px rgba(95,224,255,.15),0 30px 70px rgba(0,0,0,.5);padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;gap:clamp(16px,2.5vw,28px);position:relative;overflow:hidden}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px)}
+.hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(14px,3vw,36px);align-items:center}
+.stat{text-align:center}
+.stat .k{font-weight:700;font-size:15px;opacity:.85}
+.stat .v{font-family:"Saira Condensed";font-weight:900;font-size:clamp(44px,6vw,72px);line-height:1;color:var(--yel)}
+.stat .u{font-size:15px;font-weight:700;opacity:.85}
+.blocks{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:clamp(6px,1.2vw,14px)}
+.blk{aspect-ratio:1.4;border-radius:10px;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);display:grid;place-items:center;
+font-family:"Saira Condensed";font-weight:900;font-size:clamp(22px,3.4vw,44px);color:rgba(255,255,255,.35);transition:background .25s,transform .25s,color .25s}
+.blk.on{background:linear-gradient(180deg,#ffe766,#ffbf00);border-color:#fff;color:var(--deep);box-shadow:0 0 30px rgba(255,214,10,.7);animation:pop .4s}
+.blocks.reset .blk{animation:shake .45s;border-color:var(--bad);background:rgba(255,59,78,.35)}
+@keyframes pop{50%{transform:scale(1.18)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.tbar{height:22px;border-radius:12px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.tbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cyan),#fff);border-radius:12px;width:100%}
+.tbar.warn i{background:linear-gradient(90deg,#ff7a85,var(--bad))}
+.clock .v{color:#fff}.clock.warn .v{color:#ffb3ba;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.banner{position:relative;background:linear-gradient(180deg,#fff,#dfe7ff);color:var(--deep);border-radius:14px;padding:30px clamp(18px,3vw,44px);border:4px solid var(--yel);
+min-height:clamp(140px,22vh,220px);display:flex;align-items:center;justify-content:center;text-align:center}
+.banner .theme{position:absolute;top:-17px;left:24px;background:var(--yel);color:var(--deep);font-family:"Saira Condensed";font-weight:800;font-size:18px;padding:2px 14px;border-radius:8px}
+.banner .pts{position:absolute;top:-17px;right:24px;background:var(--deep);color:var(--yel);font-family:"Saira Condensed";font-weight:800;font-size:18px;padding:2px 14px;border-radius:8px;border:2px solid var(--yel)}
+#qtext{font-weight:700;font-size:clamp(22px,3.2vw,40px);line-height:1.22;margin:0}
+.banner.in{animation:slide .45s cubic-bezier(.2,.9,.3,1.2)}
+.banner.good{border-color:var(--ok);box-shadow:0 0 0 6px var(--ok)}.banner.bad{border-color:var(--bad);box-shadow:0 0 0 6px var(--bad)}
+@keyframes slide{from{transform:translateX(-50px) scaleX(.7);opacity:0}to{transform:none;opacity:1}}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}
+.ans{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 36px 8px 30px;text-align:left;color:#fff;font-size:clamp(17px,1.8vw,22px);font-weight:700;
+background:linear-gradient(180deg,#2a55ff,#0f2fb0);border:3px solid rgba(255,255,255,.55);border-radius:0;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%)}
+.ans .l{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--yel);color:var(--deep);font-family:"Saira Condensed";font-weight:900;font-size:22px}
+.ans:not(:disabled):hover{background:linear-gradient(180deg,#3d66ff,#1a3cc8)}
+.ans:disabled{cursor:default}.ans.dim{opacity:.35}
+.ans.right{background:linear-gradient(180deg,#2bea8c,#0d9e58)}.ans.wrong{background:linear-gradient(180deg,#ff5a6a,#b3142a)}
+.reveal.long{font-family:Saira;font-size:clamp(16px,1.6vw,19px);font-weight:600;color:#fff;text-align:left;white-space:pre-line;background:rgba(255,255,255,.1);border:2px solid var(--yel);border-radius:12px;padding:14px 20px;max-width:960px;margin:0 auto;width:100%}
+.reveal:empty{display:none}
+.reveal{text-align:center;font-family:"Saira Condensed";font-weight:800;font-size:clamp(24px,3vw,36px);color:var(--yel);min-height:1.2em}
+.host{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.host .ok{background:var(--ok);color:#03301a}.host .no{background:var(--bad);color:#fff}
+.host button{min-width:170px;font-size:18px}
+.tform{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}.tform input{flex:1 1 320px;max-width:560px;min-height:54px;font-size:20px;font-weight:600;background:#fff;color:var(--deep);border:3px solid var(--yel);border-radius:10px;padding:8px 14px}
+.over{position:absolute;inset:0;z-index:2;display:grid;place-items:center;text-align:center;background:rgba(6,20,88,.88)}
+.over .big{font-family:"Saira Condensed";font-weight:900;font-size:clamp(70px,14vw,170px);color:var(--yel);line-height:1;text-shadow:0 0 50px rgba(255,214,10,.5)}
+.over.cd .big{animation:zoom .9s}
+@keyframes zoom{from{transform:scale(2);opacity:0}}
+.over p{font-size:clamp(18px,2.2vw,24px);font-weight:600;margin:10px 0 18px}
+.over .row{justify-content:center}
+.conf{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;z-index:5;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:720px){.hud{grid-template-columns:1fr 1fr}.blocks{grid-column:1/-1;order:-1}.answers{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="setup" class="wrap">
+  <header>
+    <h1>LE GRAND PLATEAU</h1>
+    <p>Un candidat, une minute, cinq blocs. Chaque bonne réponse allume un bloc, et une erreur ne fait rien perdre. Les cinq blocs allumés avant la fin du temps, et c'est gagné.</p>
+  </header>
+  <div class="grid">
+    <div class="card">
+      <h2>Candidat</h2>
+      <label for="pname">Nom du candidat</label>
+      <input type="text" id="pname" maxlength="24" value="Le champion">
+      <h2 style="margin-top:20px">Règles</h2>
+      <div class="two">
+        <div><label for="dur">Temps (secondes)</label><input type="number" id="dur" min="10" max="600" value="60"></div>
+        <div><label for="nb">Blocs à valider</label><input type="number" id="nb" min="1" max="10" value="5"></div>
+        <div><label for="pt">Points par bonne réponse</label><input type="number" id="pt" min="1" max="100" value="10"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="solo" checked> Entraînement sans présentateur : le candidat tape ses réponses</label>
+      <label class="chk"><input type="checkbox" id="shuf"> Mélanger l'ordre des questions</label>
+      <label class="chk"><input type="checkbox" id="snd" checked> Effets sonores</label>
+      <details open>
+        <summary>Commandes pendant le jeu</summary>
+        <ul class="rules small">
+          <li>Questions à choix : cliquez une réponse ou touches 1 à 4.</li>
+          <li>Questions ouvertes en entraînement : tapez la réponse puis <kbd>Entrée</kbd>. Les accents, majuscules, articles et petites fautes de frappe sont tolérés.</li>
+          <li>Questions ouvertes avec présentateur : il valide avec <kbd>O</kbd> (bonne) ou <kbd>F</kbd> (fausse).</li>
+          <li>Questions à développer : réfléchissez, puis <kbd>Entrée</kbd> affiche la réponse (chrono en pause) et vous jugez vous-même avec <kbd>O</kbd> ou <kbd>F</kbd>.</li>
+          <li><kbd>P</kbd> passe la question. <kbd>Espace</kbd> lance le chrono.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="card">
+      <h2>Questions</h2>
+      <p class="small" style="margin:0">Collez vos questions en JSON ou CSV, ou importez un fichier. Des questions d'exemple sont chargées par défaut : remplacez-les par les vôtres.</p>
+      <label for="qin">Contenu</label>
+      <textarea id="qin" spellcheck="false"></textarea>
+      <div class="row"><input type="file" id="qfile" accept=".json,.csv,.txt" style="font-size:14px"></div>
+      <div class="row">
+        <button class="ghost" id="bsample">Questions d'exemple</button>
+        <button class="ghost" id="bcsv">Copier le modèle CSV</button>
+        <button class="ghost" id="bjson">Copier le modèle JSON</button>
+      </div>
+      <div class="msg" id="qmsg"></div>
+      <details>
+        <summary>Format des questions</summary>
+        <p class="small"><b>CSV</b> (séparateur ; ou ,) avec une ligne d'en-tête : <code>theme;question;A;B;C;D;reponse;points</code>. La colonne <code>reponse</code> accepte une lettre (A à D), un numéro (1 à 4) ou le texte. Laissez A à D vides pour une question ouverte. Pour accepter plusieurs réponses, séparez-les par | (exemple : <code>Napoléon|Napoléon Ier|Bonaparte</code>). <code>points</code> est facultatif.</p>
+<pre>theme;question;A;B;C;D;reponse;points
+Géographie;Capitale du Canada ?;Toronto;Ottawa;Montréal;Québec;B;10
+Histoire;Année de la prise de la Bastille ?;;;;;1789;</pre>
+        <p class="small"><b>JSON</b> : une liste d'objets.</p>
+<pre>[{"theme":"Sciences","question":"Symbole de l'or ?",
+  "choix":["Ag","Au","Or","Go"],"reponse":"B"},
+ {"question":"Année de la prise de la Bastille ?","reponse":"1789"}]</pre>
+      </details>
+    </div>
+  </div>
+  <div class="go"><button id="bstart">Lancer la manche</button></div>
+</section>
+
+<section id="game" class="wrap hidden">
+  <div class="top">
+    <span class="disp" id="cand"></span>
+    <span class="row" style="margin:0">
+      <button class="ghost" id="bfs">Plein écran</button>
+      <button class="ghost" id="bquit">Arrêter</button>
+    </span>
+  </div>
+  <div class="screen">
+    <div class="hud">
+      <div class="stat"><div class="k">Score</div><div class="v" id="score">0</div><div class="u">points</div></div>
+      <div class="blocks" id="blocks"></div>
+      <div class="stat clock" id="clock"><div class="k">Temps</div><div class="v" id="tnum">60</div><div class="u" id="qleft"></div></div>
+    </div>
+    <div class="tbar" id="tbar"><i id="tfill"></i></div>
+    <div class="banner" id="banner"><span class="theme" id="qtheme"></span><span class="pts" id="qnum"></span><p id="qtext"></p></div>
+    <div class="answers" id="answers"></div>
+    <div class="reveal" id="reveal"></div>
+    <div class="host" id="host"></div>
+    <div class="over hidden" id="over"></div>
+  </div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LET=['A','B','C','D'];
+const SAMPLE=`theme;question;A;B;C;D;reponse;points
+Géographie;Quel est le plus long fleuve de France ?;La Seine;La Loire;Le Rhône;La Garonne;B;10
+Sciences;Quel est le symbole chimique de l'or ?;Ag;Or;Au;Go;C;10
+Histoire;En quelle année a eu lieu la prise de la Bastille ?;1789;1792;1776;1815;A;10
+Littérature;Qui a écrit « Les Misérables » ?;Émile Zola;Victor Hugo;Honoré de Balzac;Gustave Flaubert;B;10
+Sport;Combien de joueurs compte une équipe de football sur le terrain ?;9;10;11;12;C;10
+Musique;Combien de touches compte un piano standard ?;76;88;92;100;B;20
+Géographie;Quelle est la capitale de l'Australie ?;Sydney;Melbourne;Canberra;Perth;C;20
+Cinéma;Quel réalisateur a tourné « Le Fabuleux Destin d'Amélie Poulain » ?;Luc Besson;Jean-Pierre Jeunet;François Ozon;Jacques Audiard;B;20
+Sciences;Quelle planète est surnommée la planète rouge ?;Vénus;Jupiter;Mars;Saturne;C;10
+Culture générale;Combien de côtés a un hexagone ?;;;;;6;10
+Histoire;Quel empereur a été exilé sur l'île d'Elbe ?;Charlemagne;Napoléon Ier;Louis XIV;Napoléon III;B;20
+Animaux;Quel est le plus grand mammifère du monde ?;L'éléphant d'Afrique;La baleine bleue;La girafe;Le cachalot;B;30`;
+
+const TPL_CSV=`theme;question;A;B;C;D;reponse;points
+Géographie;Capitale du Canada ?;Toronto;Ottawa;Montréal;Québec;B;10
+Histoire;Année de la prise de la Bastille ?;;;;;1789;20`;
+const TPL_JSON=JSON.stringify([{theme:"Sciences",question:"Symbole chimique de l'or ?",choix:["Ag","Au","Or","Go"],reponse:"B",points:10},{theme:"Histoire",question:"Année de la prise de la Bastille ?",reponse:"1789",points:20}],null,2);
+
+/* ---------- parsing ---------- */
+function parseCSV(txt){
+  txt=txt.replace(/^\uFEFF/,'');
+  const first=txt.split(/\r?\n/)[0];
+  const d=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?';':(first.includes('\t')?'\t':',');
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<txt.length;i++){
+    const c=txt[i];
+    if(q){if(c=='"'){if(txt[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;
+    else if(c==d){row.push(f);f=''}
+    else if(c=='\n'||c=='\r'){if(c=='\r'&&txt[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c;
+  }
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function build(theme,question,choices,rep,points,expl,type){
+  question=String(question??'').trim();if(!question)return null;
+  choices=(choices||[]).map(x=>String(x??'').trim()).filter(Boolean).slice(0,4);
+  rep=String(rep??'').trim();
+  let idx=-1;
+  if(choices.length){
+    if(/^[a-d]$/i.test(rep))idx=rep.toUpperCase().charCodeAt(0)-65;
+    else if(/^[1-4]$/.test(rep)&&!choices.some(c=>c===rep))idx=+rep-1;
+    else idx=choices.findIndex(c=>norm(c)===norm(rep));
+    if(idx<0||idx>=choices.length)throw new Error(`Bonne réponse introuvable pour « ${question.slice(0,50)} »`);
+  }else if(!rep)throw new Error(`Réponse manquante pour « ${question.slice(0,50)} »`);
+  const p=parseInt(points,10);
+  const long=!choices.length&&(norm(type)==='long'||rep.split('|')[0].length>60||/\n/.test(rep));
+  return{theme:String(theme??'').trim(),question,choices,answer:idx,text:choices.length?choices[idx]:rep,points:p>0?p:null,expl:String(expl??'').trim(),long};
+}
+function parseQuestions(txt){
+  txt=txt.trim();if(!txt)throw new Error('Aucune question.');
+  let out=[];
+  if(txt[0]=='['||txt[0]=='{'){
+    let data=JSON.parse(txt);if(!Array.isArray(data))data=data.questions||[data];
+    for(const o of data){
+      const ch=o.choix||o.choices||o.reponses||o.answers||[o.A,o.B,o.C,o.D].filter(x=>x!=null);
+      const q=build(o.theme||o.thème||o.categorie||o.category,o.question||o.q,ch,o.reponse??o.réponse??o.answer??o.bonne_reponse,o.points,o.explication??o.explanation,o.type);
+      if(q)out.push(q);
+    }
+  }else{
+    const rows=parseCSV(txt);
+    const h=rows[0].map(norm);
+    const has=h.includes('question');
+    const col=n=>h.indexOf(n);
+    const body=has?rows.slice(1):rows;
+    for(const r of body){
+      let q;
+      if(has){
+        const g=k=>{const i=col(k);return i<0?'':r[i]};
+        q=build(g('theme')||g('categorie'),g('question'),['a','b','c','d'].map(g),g('reponse')||g('bonne reponse')||g('answer'),g('points'),g('explication'),g('type'));
+      }else q=build(r[0],r[1],r.slice(2,6),r[6],r[7]);
+      if(q)out.push(q);
+    }
+  }
+  if(!out.length)throw new Error('Aucune question valide trouvée.');
+  return out;
+}
+
+/* ---------- sound ---------- */
+let ac=null;
+function A(){if(!$('snd').checked)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();return ac}catch(e){return null}}
+function tone(f,t0,d,type='square',v=.12,f2){const c=A();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,c.currentTime+t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,c.currentTime+t0+d);g.gain.setValueAtTime(v,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+d);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+.02)}
+const SFX={
+  buzz(){tone(180,0,.45,'sawtooth',.2);tone(186,0,.45,'square',.12)},
+  ok(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.25,'triangle',.18))},
+  bad(){tone(300,0,.25,'sawtooth',.16,200);tone(200,.25,.45,'sawtooth',.16,120)},
+  tick(){tone(1200,0,.05,'square',.06)},
+  out(){tone(440,0,.18,'square',.14);tone(440,.25,.18,'square',.14);tone(220,.5,.6,'square',.16)},
+  swoosh(){tone(200,0,.35,'sine',.12,900)},
+  intro(){[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.22,'triangle',.15));tone(130,0,.9,'sawtooth',.06)},
+  win(){[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.15,.3,'triangle',.18))}
+};
+
+
+
+/* ---------- setup ---------- */
+let parsed=null;
+const FIELDS=['pname','dur','nb','pt'],CHECKS=['solo','shuf','snd'];
+function check(){
+  try{parsed=parseQuestions($('qin').value);const o=parsed.filter(q=>!q.choices.length).length;
+    $('qmsg').className='msg ok';$('qmsg').textContent=`${parsed.length} question${parsed.length>1?'s':''} prête${parsed.length>1?'s':''}${o?` (dont ${o} ouverte${o>1?'s':''})`:''}.`}
+  catch(e){parsed=null;$('qmsg').className='msg err';$('qmsg').textContent=e.message}
+}
+function settings(){const s={q:$('qin').value};FIELDS.forEach(k=>s[k]=$(k).value);CHECKS.forEach(k=>s[k]=$(k).checked);return s}
+function save(){try{localStorage.setItem('gp-solo',JSON.stringify(settings()))}catch(e){}}
+function load(s){if(!s)return;FIELDS.forEach(k=>{if(s[k])$(k).value=s[k]});CHECKS.forEach(k=>{if(k in s)$(k).checked=s[k]});if(s.q)$('qin').value=s.q}
+async function copy(t,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copié !'}catch(e){btn.textContent='Copie impossible'}setTimeout(()=>btn.textContent=old,1500)}
+
+/* ---------- answer matching ---------- */
+const shown=q=>q.text.split('|')[0].trim();
+const clean=s=>norm(s).replace(/[^a-z0-9 ]+/g,' ').replace(/^(le|la|les|l|un|une|des|du|de|d|the|a)\s+/,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function matches(v,text){
+  const t=clean(v);if(!t)return false;
+  return text.split('|').some(alt=>{const a=clean(alt);if(!a)return false;if(a===t)return true;
+    if(/\d/.test(a))return a.replace(/ /g,'')===t.replace(/ /g,'');
+    const tol=a.length>=9?2:a.length>=4?1:0;return lev(a,t)<=tol})
+}
+
+/* ---------- game ---------- */
+let G=null,tid=null,tw=null,nt=null;
+function stopAll(){clearInterval(tid);clearInterval(tw);clearTimeout(nt)}
+function newGame(){
+  check();if(!parsed){$('qmsg').scrollIntoView({block:'center'});return}
+  stopAll();
+  let qs=parsed.slice();if($('shuf').checked)qs.sort(()=>Math.random()-.5);
+  G={qs,i:-1,score:0,streak:0,best:0,good:0,
+     dur:Math.max(10,+$('dur').value||60),nb:Math.min(10,Math.max(1,+$('nb').value||5)),pt:Math.max(1,+$('pt').value||10),
+     rst:false,rsp:false,solo:$('solo').checked,name:$('pname').value.trim()||'Le champion',phase:'ready'};
+  G.left=G.dur;
+  $('setup').classList.add('hidden');$('game').classList.remove('hidden');
+  $('cand').textContent=G.name;$('blocks').style.setProperty('--n',G.nb);
+  $('qtext').textContent='Prêt pour la minute ?';$('qtheme').textContent='Manche finale';$('qnum').textContent='';
+  $('answers').innerHTML='';$('reveal').textContent='';$('host').innerHTML='';
+  drawHud();
+  overlay(`<div><div class="big" style="font-size:clamp(44px,8vw,96px)">${esc(G.name)}</div><p>${G.nb} blocs à valider en ${G.dur} secondes.</p><div class="row"><button id="btop">Top départ !<kbd>Espace</kbd></button></div></div>`);
+  $('btop').onclick=countdown;$('btop').focus({preventScroll:true});
+  SFX.intro();
+}
+function overlay(html,cls=''){const o=$('over');o.className='over '+cls;o.innerHTML=html}
+function hideOverlay(){$('over').className='over hidden';$('over').innerHTML=''}
+function countdown(){
+  if(G.phase!=='ready')return;G.phase='count';let n=3;
+  const show=()=>{overlay(`<div class="big">${n||'Top !'}</div>`,'cd');tone(n?660:1320,0,n?.15:.4,'square',.15);
+    if(n--<=0){nt=setTimeout(()=>{hideOverlay();G.phase='play';runTimer();next()},600)}else nt=setTimeout(show,800)};
+  show();
+}
+function drawHud(){
+  $('score').textContent=G.score;
+  $('blocks').innerHTML=Array.from({length:G.nb},(_,i)=>`<div class="blk${i<G.streak?' on':''}">${i+1}</div>`).join('');
+  drawTime();
+  const r=G.qs.length-Math.max(0,G.i)-(G.i>=0&&G.phase!=='ready'?1:0);
+  $('qleft').textContent=`${Math.max(0,r)} question${r>1?'s':''} restante${r>1?'s':''}`;
+}
+function drawTime(){
+  const l=Math.max(0,G.left);
+  $('tnum').textContent=Math.ceil(l);$('tfill').style.width=(100*l/G.dur)+'%';
+  const w=l<=10&&G.phase!=='ready';$('clock').classList.toggle('warn',w);$('tbar').classList.toggle('warn',w);
+}
+function runTimer(){
+  clearInterval(tid);let last=performance.now();
+  tid=setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;
+    if(G.phase!=='play'&&G.phase!=='fb')return;
+    const b=Math.ceil(G.left);G.left-=dt;
+    if(Math.ceil(G.left)<b&&G.left>0&&G.left<=10)SFX.tick();
+    if(G.left<=0){G.left=0;drawTime();return finish(false,'Temps écoulé !')}
+    drawTime()},50);
+}
+function next(){
+  clearInterval(tw);
+  G.i++;if(G.i>=G.qs.length)return finish(false,'Plus de questions !');
+  const q=G.qs[G.i];G.phase='play';
+  $('qtheme').textContent=q.theme||'Question';$('qnum').textContent=`Question ${G.i+1}`;
+  const b=$('banner');b.className='banner';void b.offsetWidth;b.classList.add('in');
+  $('reveal').textContent='';
+  $('answers').innerHTML=q.choices.map((c,i)=>`<button class="ans" data-a="${i}"><span class="l">${LET[i]}</span><span>${esc(c)}</span></button>`).join('');
+  const self=q.long&&G.solo,typed=!q.choices.length&&G.solo&&!q.long;
+  $('reveal').className='reveal';
+  $('host').innerHTML=self?`<button id="hpeek">Voir la réponse<kbd>Entrée</kbd></button><button class="ghost" id="hpass">Passer<kbd>P</kbd></button>`:typed?`<form id="tform" class="tform"><input type="text" id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Votre réponse" aria-label="Votre réponse"><button class="ok">Valider<kbd>Entrée</kbd></button><button type="button" class="ghost" id="hpass">Passer</button></form>`
+    :(q.choices.length?'':`<button class="ok" id="hok">Bonne réponse<kbd>O</kbd></button><button class="no" id="hno">Mauvaise réponse<kbd>F</kbd></button>`)+`<button class="ghost" id="hpass">Passer<kbd>P</kbd></button>`;
+  if(self)$('hpeek').onclick=peek,$('hpeek').focus({preventScroll:true});
+  else if(typed){$('tform').onsubmit=e=>{e.preventDefault();const v=$('typed').value;if(v.trim())judge(matches(v,q.text))};$('typed').focus({preventScroll:true})}
+  else if(!q.choices.length){$('hok').onclick=()=>judge(true);$('hno').onclick=()=>judge(false)}
+  $('hpass').onclick=pass;
+  drawHud();
+  let k=0;const t=q.question;$('qtext').textContent='';
+  tw=setInterval(()=>{k+=3;$('qtext').textContent=t.slice(0,k);if(k>=t.length)clearInterval(tw)},16);
+}
+function peek(){
+  if(!G||G.phase!=='play')return;
+  const q=G.qs[G.i];clearInterval(tw);$('qtext').textContent=q.question;G.phase='peek';
+  $('reveal').className='reveal long';$('reveal').textContent=q.text;
+  $('host').innerHTML=`<span class="small" style="flex-basis:100%;text-align:center">Chrono en pause. Votre réponse contenait-elle l'essentiel ?</span><button class="ok" id="hok">Je l'avais<kbd>O</kbd></button><button class="no" id="hno">Je ne l'avais pas<kbd>F</kbd></button>`;
+  $('hok').onclick=()=>judge(true);$('hno').onclick=()=>judge(false);$('hok').focus({preventScroll:true});
+}
+function lock(){document.querySelectorAll('.ans,#host button,#host input').forEach(e=>e.disabled=true)}
+function judge(ok,a){
+  if(!G||(G.phase!=='play'&&G.phase!=='peek'))return;
+  const q=G.qs[G.i],peeked=G.phase==='peek';clearInterval(tw);$('qtext').textContent=q.question;
+  G.phase='fb';lock();
+  document.querySelectorAll('.ans').forEach((e,i)=>{if(i===q.answer)e.classList.add('right');else if(i===a)e.classList.add('wrong');else e.classList.add('dim')});
+  $('banner').classList.add(ok?'good':'bad');
+  if(ok){
+    G.streak++;G.good++;G.best=Math.max(G.best,G.streak);G.score+=q.points||G.pt;SFX.ok();drawHud();
+    if(!peeked)$('reveal').textContent=`Bloc ${G.streak} validé !${q.expl?' '+q.expl:''}`;
+    if(G.streak>=G.nb)return nt=setTimeout(()=>finish(true),q.expl&&!peeked?2000:700);
+  }else{
+    SFX.bad();if(!peeked)$('reveal').textContent=`La réponse était : ${shown(q)}.${q.expl?' '+q.expl:''}`;
+    if(G.rst&&G.streak)resetBlocks();
+  }
+  nt=setTimeout(()=>{if(G.phase==='fb')next()},peeked?500:q.expl?2600:ok?650:1300);
+}
+function resetBlocks(){G.streak=0;const b=$('blocks');b.classList.add('reset');setTimeout(()=>{b.classList.remove('reset');drawHud()},450)}
+function pass(){
+  if(!G||G.phase!=='play')return;
+  const q=G.qs[G.i];G.phase='fb';lock();SFX.swoosh();
+  $('reveal').textContent=`Question passée. Réponse : ${shown(q)}`;if(q.long)$('reveal').className='reveal long';
+  if(G.rsp&&G.streak)resetBlocks();
+  nt=setTimeout(()=>{if(G.phase==='fb')next()},q.long?3500:900);
+}
+function finish(win,why){
+  stopAll();G.phase='end';drawHud();lock();
+  const used=Math.round(G.dur-G.left);
+  if(win){
+    SFX.win();
+    overlay(`<div><div class="big">Gagné !</div><p>${esc(G.name)} a validé les ${G.nb} blocs en ${used} secondes.<br>Score : ${G.score} points.</p><div class="row"><button id="bagain">Rejouer</button><button class="ghost" id="bsetup">Réglages</button></div></div>`);
+    confetti();
+  }else{
+    SFX.out();
+    overlay(`<div><div class="big" style="color:#ffb3ba">${esc(why)}</div><p style="font-size:clamp(26px,3.4vw,40px);font-weight:800">${G.streak} bloc${G.streak>1?'s':''} validé${G.streak>1?'s':''} sur ${G.nb}</p><p>Score : ${G.score} points.</p><div class="row"><button id="bagain">Retenter</button><button class="ghost" id="bsetup">Réglages</button></div></div>`);
+  }
+  $('bagain').onclick=newGame;$('bsetup').onclick=toSetup;$('bagain').focus({preventScroll:true});
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ffd60a','#5fe0ff','#fff','#ff3b4e','#1fd17a'];
+  for(let i=0;i<100;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%5];c.style.animationDuration=2+Math.random()*2.5+'s';c.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}
+}
+function toSetup(){stopAll();G=null;hideOverlay();$('game').classList.add('hidden');$('setup').classList.remove('hidden')}
+
+/* ---------- events ---------- */
+FIELDS.concat(CHECKS).forEach(k=>$(k).addEventListener('change',save));
+$('pname').addEventListener('input',save);
+$('qin').addEventListener('input',()=>{check();save()});
+$('qfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let t=await f.text();
+  if(t.includes('\uFFFD')){try{t=new TextDecoder('windows-1252').decode(await f.arrayBuffer())}catch(_){}}
+  $('qin').value=t;check();save()});
+$('bsample').onclick=()=>{$('qin').value=SAMPLE;check();save()};
+$('bcsv').onclick=e=>copy(TPL_CSV,e.currentTarget);
+$('bjson').onclick=e=>copy(TPL_JSON,e.currentTarget);
+$('bstart').onclick=newGame;
+$('bquit').onclick=()=>{if(G&&(G.phase==='play'||G.phase==='fb'))finish(false,'Manche arrêtée');else toSetup()};
+$('bfs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){$('bfs').textContent='Indisponible'}};
+$('answers').addEventListener('click',e=>{const b=e.target.closest('.ans');if(b&&!b.disabled){const a=+b.dataset.a;judge(a===G.qs[G.i].answer,a)}});
+addEventListener('keydown',e=>{
+  if(!G||$('game').classList.contains('hidden')||e.target.matches('input,textarea'))return;
+  const k=e.key.toUpperCase();
+  if(G.phase==='ready'&&(e.key===' '||e.key==='Enter')){e.preventDefault();return countdown()}
+  const q=G.qs[G.i];
+  if(G.phase==='peek'){if(k==='O')judge(true);else if(k==='F')judge(false);return}
+  if(G.phase!=='play')return;
+  if(q.long&&G.solo){if(e.key==='Enter'){e.preventDefault();peek()}else if(k==='P')pass();return}
+  let a=['1','2','3','4'].indexOf(e.key);if(a<0&&q.choices.length)a=LET.indexOf(k);
+  if(a>=0&&a<q.choices.length){judge(a===q.answer,a);return}
+  if(!q.choices.length&&!G.solo&&k==='O')judge(true);
+  else if(!q.choices.length&&!G.solo&&k==='F')judge(false);
+  else if(k==='P')pass();
+});
+
+/* ---------- boot ---------- */
+function start(d){
+  let s=d&&d.q?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem('gp-solo')||'null')}catch(e){}}
+  load(s);if(!$('qin').value.trim())$('qin').value=SAMPLE;check();
+}
+start({});
+}
+</script>
+</body>
+</html>
