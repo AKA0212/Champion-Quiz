@@ -6,13 +6,15 @@ Le candidat a **une minute** pour valider **cinq blocs**. Chaque bonne réponse 
 
 Le grand écran affiche la question dans un bandeau, le score cumulé, les blocs, le chrono et le nombre de questions restantes.
 
+**▶ Jouer en ligne : https://aka0212.github.io/Champion-Quiz/**
+
 Le jeu tient en un seul fichier, `index.html`. Il n'y a rien à installer.
 
-## Lancer le jeu
+## Lancer le jeu chez soi
 
 **Sur votre ordinateur :** téléchargez le dépôt (bouton vert « Code » puis « Download ZIP »), décompressez-le et ouvrez `index.html` dans votre navigateur (Chrome, Firefox, Edge ou Safari).
 
-**En ligne avec GitHub Pages :** si le dépôt est public, allez dans *Settings*, puis *Pages*. Choisissez *Deploy from a branch*, puis la branche `main` et le dossier `/ (root)`. Le jeu sera ensuite accessible à l'adresse `https://<votre-compte>.github.io/le-grand-plateau/`.
+**Votre propre copie en ligne avec GitHub Pages :** faites un *fork* du dépôt, allez dans *Settings*, puis *Pages*. Choisissez *Deploy from a branch*, puis la branche `main` et le dossier `/ (root)`. Le jeu sera ensuite accessible à l'adresse `https://<votre-compte>.github.io/Champion-Quiz/`.
 
 Une connexion Internet sert seulement à charger les polices. Le jeu fonctionne aussi sans connexion, avec une police de secours.
 
